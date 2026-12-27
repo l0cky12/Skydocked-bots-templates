@@ -1,0 +1,21 @@
+{
+  "name": "orbital-bot-templates",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "24.x"
+  },
+  "scripts": {
+    "build": "node build.mjs",
+    "start": "serve dist -l tcp://127.0.0.1:4177",
+    "test": "node --test tests/*.test.mjs && npm run build && playwright test"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@fontsource-variable/inter": "6.0.0",
+    "@playwright/test": "1.66.1",
+    "serve": "14.2.8",
+    "zod": "4.6.7"
+  }
+}
