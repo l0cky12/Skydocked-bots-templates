@@ -11,12 +11,21 @@ theme.addEventListener('click', () => {
   try { localStorage.setItem('theme', root.dataset.theme) } catch {}
 })
 
+const launch = location.hash.match(/^#from=([a-f0-9-]{36})$/)?.[1]
+if (launch) {
+  for (const link of document.querySelectorAll('a[href^="/"]')) link.hash = location.hash
+}
+
 for (const button of document.querySelectorAll('[data-open]')) {
   const dialog = document.getElementById(button.dataset.open)
   button.addEventListener('click', () => {
     const status = dialog.querySelector('[role=status]')
     if (status) status.textContent = ''
     dialog.showModal()
+    if (button.dataset.install) {
+      const address = button.dataset.install + (launch ? '?from=' + launch : '')
+      window.location.assign(address)
+    }
   })
 }
 
@@ -27,7 +36,7 @@ for (const button of document.querySelectorAll('[data-copy]')) {
   const field = container.querySelector('textarea')
   const prompt = container.querySelector('summary span')
   button.addEventListener('click', async () => {
-    const text = field?.value ?? prompt?.textContent ?? location.href
+    const text = field?.value ?? prompt?.textContent ?? location.origin + location.pathname
     try {
       await navigator.clipboard.writeText(text)
       status.textContent = type[0].toUpperCase() + type.slice(1) + ' copied'

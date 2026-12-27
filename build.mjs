@@ -21,7 +21,7 @@ function dialog(id, title, body) {
 function setup(bot) {
   const name = esc(bot.name)
   return dialog('get-' + bot.id, 'Get ' + name, `
-    <p>Set up this bot in Orbit with a quick copy and paste.</p>
+    <p>Allow your browser to open Orbit. If the app doesn’t open, follow these steps to add the bot manually.</p>
     <ol>
       <li>In Orbit, press <kbd>Ctrl</kbd> + <kbd>N</kbd>. Name the bot <strong>${name}</strong> and choose <strong>Create</strong>.</li>
       <li>Open the bot’s details and select the <strong>Manage Bot</strong> gear.</li>
@@ -55,7 +55,7 @@ function feature(bot, detail) {
       <${heading}>${detail ? name : `<a class="cover" href="${route(bot)}">${name}</a>`}</${heading}>
       <p>${esc(bot.about)}</p>
       <div class="actions">
-        <button class="pill" data-open="get-${bot.id}">${icon('plus')}Get bot</button>
+        <button class="pill" data-open="get-${bot.id}" data-install="orbit-bot://install/${bot.id}/${bot.version}">${icon('plus')}Get bot</button>
         ${detail ? `<button class="plain" data-copy="link">${icon('link')}Copy link</button>` :
         `<a class="plain" href="${route(bot)}">View details ${icon('arrow')}</a>`}
       </div>
@@ -102,7 +102,7 @@ function layout(title, description, content) {
   <footer class="wrap"><span>Orbit Bot Templates</span><a href="${app}">Get Orbit ${icon('up')}</a></footer>
   ${dialog('help','How it works', `<ol>
     <li><strong>Choose a bot.</strong> Open its details to read the instructions and sample conversations.</li>
-    <li><strong>Select Get bot.</strong> Copy the instructions into a new bot in the Orbit desktop app.</li>
+    <li><strong>Select Get bot.</strong> Allow your browser to open the desktop app. If needed, follow the manual setup instructions.</li>
     <li><strong>Start a chat.</strong> Try one of the example prompts. Edit the instructions in Orbit whenever you like.</li>
     </ol><p>Orbit runs on Linux and needs a connected model provider.</p>
     <a class="pill primary" href="${app}">Install Orbit ${icon('up')}</a>`)}

@@ -92,3 +92,20 @@ test('accessible catalog, light detail page and setup dialog', async ({page}) =>
   await button(page, 'Get bot').click()
   await check()
 })
+
+test('the desktop return link survives browsing and stays out of shared URLs', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+  const from = 'bbd10ad3-f2d3-42ec-a76b-b9e38263faa6'
+  await page.goto('/#from=' + from)
+  await page.getByRole('link', {name: 'Dr. Eggbot', exact: true}).click()
+  await expect(page).toHaveURL('/bots/dr-eggbot#from=' + from)
+  await button(page, 'Copy link').click()
+  await expect(page.getByText('Link copied')).toBeVisible()
+  expect(await clipboard(page)).toBe(new URL('/bots/dr-eggbot', page.url()).href)
+  const cdp = await context.newCDPSession(page)
+  await cdp.send('Page.enable')
+  const attempted = new Promise(resolve => cdp.on('Page.frameRequestedNavigation', ({ url }) => resolve(url)))
+  await button(page, 'Get bot').click()
+  expect(await attempted).toBe('orbit-bot://install/dr-eggbot/1?from=' + from)
+  await expect(page.getByRole('dialog')).toBeVisible()
+})
