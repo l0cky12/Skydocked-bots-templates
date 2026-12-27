@@ -10,7 +10,7 @@ For manual setup, copy the instructions. In Orbit, press Ctrl+N to create a bot 
 
 Try "Make me a bot that drafts replies to customer emails." Check that Dr. Eggbot asks what the replies should sound like and keeps sending out of scope. For a more specific request, provide the input, output and limits up front. Check that the result includes a test for an action the new bot must decline.
 
-This is an independent adaptation of [Lauren Tan's public description](https://grok.com/marketplace/bots/dr-eggbot-v2). The examples illustrate the intended behavior. The template can help you draft settings, review routine descriptions and examine chat excerpts you provide. It cannot call Grok's CreateAgent, install pstack, host a webhook or read other bots' transcripts. It creates no background jobs. The original schedules a weekday transcript review at 8:44 a.m. and a Monday routine review at 8:49 a.m. local time.
+This is an independent adaptation of [Lauren Tan's public description](https://grok.com/marketplace/bots/dr-eggbot-v2). The examples illustrate the intended behavior. In a compatible Orbit build, choose Review bot on a finished design, edit the settings and choose Create. The template can help you draft settings, review routine descriptions and examine chat excerpts you provide. It cannot call Grok's CreateAgent, install pstack, host a webhook or read other bots' transcripts. It creates no background jobs. The original schedules a weekday transcript review at 8:44 a.m. and a Monday routine review at 8:49 a.m. local time.
 
 ## Run the site
 

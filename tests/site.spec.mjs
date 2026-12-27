@@ -106,6 +106,6 @@ test('the desktop return link survives browsing and stays out of shared URLs', a
   await cdp.send('Page.enable')
   const attempted = new Promise(resolve => cdp.on('Page.frameRequestedNavigation', ({ url }) => resolve(url)))
   await button(page, 'Get bot').click()
-  expect(await attempted).toBe('orbit-bot://install/dr-eggbot/1?from=' + from)
+  expect(await attempted).toBe('orbit-bot://install/dr-eggbot/2?from=' + from)
   await expect(page.getByRole('dialog')).toBeVisible()
 })
