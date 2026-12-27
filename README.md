@@ -25,7 +25,7 @@ Vercel builds the main branch with `npm run build` and serves only `dist`. To te
 3. Optionally add a reviewed, self-contained SVG in `public/art/` with the same ID. The site uses the Orbit icon when no illustration exists.
 4. Run `npm test`. Check the new detail page and sample prompts with a disposable Orbit profile.
 
-The build checks every record against [the template schema](templates.mjs). It creates one page at `/bots/<id>` and a downloadable JSON file at `/v1/bots/<id>.json`. The Get bot link uses `orbit-bot://install/<id>/<version>`. Orbit bundles a reviewed copy of each supported template. New IDs and versions require a matching desktop release for automatic setup. Readers can copy the instructions immediately. A template contains text and avatar settings. It grants no permissions.
+The build checks every record against [the template schema](templates.mjs). It creates one page at `/bots/<id>` and a downloadable JSON file at `/v1/bots/<id>.json`. The Get bot link uses `orbit-bot://install/<id>/<version>`. Orbit bundles a reviewed copy of each supported template, and `node scripts/sync-bot-templates.mjs` in the desktop repository refreshes it from the published JSON. Suggestions appear in the bot's details in Orbit. New IDs and versions require a matching desktop release for automatic setup. Readers can copy the instructions immediately. A template contains text and avatar settings. It grants no permissions.
 
 ## Assets
 

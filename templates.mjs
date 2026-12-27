@@ -14,6 +14,7 @@ const template = z.strictObject({
     'drop', 'bean', 'crest', 'nova', 'drift', 'kite']),
   color: z.enum(['white', 'brown', 'red', 'orange', 'amber', 'green', 'teal',
     'blue', 'purple', 'pink', 'grey']),
+  suggestions: z.array(z.strictObject({ icon: z.enum(['clock', 'mail', 'page']), label: text.max(60) })).nonempty(),
   examples: z.array(z.strictObject({ prompt: text, reply: text })).nonempty(),
   capabilities: z.array(z.strictObject({ title: text, description: text })).nonempty(),
   source: z.strictObject({ author: text, url: z.url({ protocol: /^https$/ }) })
