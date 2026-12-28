@@ -16,38 +16,26 @@ if (launch) {
   for (const link of document.querySelectorAll('a[href^="/"]')) link.hash = location.hash
 }
 
-for (const button of document.querySelectorAll('[data-open]')) {
-  const dialog = document.getElementById(button.dataset.open)
-  button.addEventListener('click', () => {
-    const status = dialog.querySelector('[role=status]')
-    if (status) status.textContent = ''
-    dialog.showModal()
-    if (button.dataset.install) {
-      const address = button.dataset.install + (launch ? '?from=' + launch : '')
-      window.location.assign(address)
-    }
+for (const link of document.querySelectorAll('a[href^="orbit-bot:"]')) {
+  if (launch) link.search = '?from=' + launch
+  const help = link.closest('article').querySelector('.launch-help')
+  link.addEventListener('click', () => {
+    help.hidden = false
   })
 }
 
-for (const button of document.querySelectorAll('[data-copy]')) {
-  const type = button.dataset.copy
-  const container = button.closest('dialog, details, article')
-  const status = container.querySelector('[role=status]')
-  const field = container.querySelector('textarea')
-  const prompt = container.querySelector('summary span')
-  button.addEventListener('click', async () => {
-    const text = field?.value ?? prompt?.textContent ?? location.origin + location.pathname
-    try {
-      await navigator.clipboard.writeText(text)
-      status.textContent = type[0].toUpperCase() + type.slice(1) + ' copied'
-    } catch {
-      if (field) {
-        field.focus()
-        field.select()
-      } else if (prompt) {
-        window.getSelection().selectAllChildren(prompt)
-      }
-      status.textContent = type === 'link' ? 'Copy the URL in your address bar.' : 'Use your browser’s Copy command on the selected text.'
-    }
-  })
-}
+document.querySelector('[data-open="help"]').addEventListener('click', () => {
+  document.getElementById('help').showModal()
+})
+
+const share = document.querySelector('[data-copy="link"]')
+share?.addEventListener('click', async () => {
+  const status = share.closest('article').querySelector('[role=status]')
+  const url = location.origin + location.pathname
+  try {
+    await navigator.clipboard.writeText(url)
+    status.textContent = 'Link copied'
+  } catch {
+    status.textContent = url
+  }
+})

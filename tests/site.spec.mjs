@@ -7,49 +7,58 @@ const egg = bots.find(bot => bot.id === 'dr-eggbot')
 const clipboard = page => page.evaluate(() => navigator.clipboard.readText())
 const button = (page, name) => page.getByRole('button', { name, exact: true })
 
+const getBot = page => page.getByRole('link', { name: 'Get bot', exact: true })
+
+async function launch(page, context, expected) {
+  const cdp = await context.newCDPSession(page)
+  await cdp.send('Page.enable')
+  const attempted = new Promise(resolve => cdp.once('Page.frameRequestedNavigation', ({ url }) => resolve(url)))
+  await getBot(page).first().click()
+  expect(await attempted).toBe(expected)
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await expect(page.getByRole('link', { name: 'Install or update Orbit' })).toBeVisible()
+  await cdp.detach()
+}
+
 for (const bot of bots) {
-  test('catalog, details, accessible setup and download for ' + bot.name, async ({ page, context, request }) => {
+  test('Get bot opens Orbit without a setup dialog for ' + bot.name, async ({ page, context, request }) => {
     await context.grantPermissions(['clipboard-read', 'clipboard-write'])
     await page.goto('/')
     await page.getByRole('link', { name: bot.name, exact: true }).click()
     await expect(page.getByRole('heading', { name: bot.name, exact: true })).toBeVisible()
     await button(page, 'Copy link').click()
+    await expect(page.getByRole('status')).toHaveText('Link copied')
+    await launch(page, context, `orbit-bot://install/${bot.id}/${bot.version}`)
     expect(await clipboard(page)).toBe(page.url())
-    await button(page, 'Get bot').click()
-    const dialog = page.getByRole('dialog')
-    await expect(dialog).toBeVisible()
-    await button(dialog, 'Copy instructions').click()
-    await expect(dialog.getByRole('status')).toHaveText('Instructions copied')
-    expect(await clipboard(page)).toEqual(bot.instructions)
-    const file = await dialog.getByText('Template JSON').getAttribute('href')
+    const file = await page.getByText('Template JSON').getAttribute('href')
     expect(await (await request.get(file)).json()).toEqual(bot)
-    await page.keyboard.press('Escape')
-    await expect(dialog).not.toBeVisible()
-    await expect(button(page, 'Get bot')).toBeFocused()
     await page.getByRole('link', { name: 'Bot templates', exact: true }).click()
     await expect(page).toHaveURL('/')
   })
 }
 
-test('copy a starter using the keyboard', async ({ page, context }) => {
-  await context.grantPermissions(['clipboard-read', 'clipboard-write'])
-  await page.goto('/bots/dr-eggbot')
-  await page.locator('summary').filter({ hasText: egg.examples[0].prompt }).focus()
-  await page.keyboard.press('Enter')
-  await expect(page.getByText(egg.examples[0].reply)).toBeVisible()
-  await page.keyboard.press('Tab')
-  await page.keyboard.press('Enter')
-  await expect(page.getByText('Prompt copied')).toBeVisible()
-  expect(await clipboard(page)).toBe(egg.examples[0].prompt)
+test('examples are readable without copy controls', async ({ page }) => {
+  for (const path of ['/', '/bots/dr-eggbot']) {
+    await page.goto(path)
+    await page.locator('summary').filter({ hasText: egg.examples[0].prompt }).focus()
+    await page.keyboard.press('Enter')
+    await expect(page.getByText(egg.examples[0].reply)).toBeVisible()
+    await expect(page.getByText(/Copy (prompt|instructions)/i)).toHaveCount(0)
+  }
 })
 
-test('when copying fails the full instructions stay selected', async ({ page }) => {
+test('Get bot still links to Orbit without JavaScript', async ({ browser, baseURL }) => {
+  const page = await browser.newPage({ javaScriptEnabled: false, baseURL })
+  await page.goto('/')
+  await expect(getBot(page).first()).toHaveAttribute('href', `orbit-bot://install/${bots[0].id}/${bots[0].version}`)
+  await page.close()
+})
+
+test('sharing without clipboard access never exposes the return code', async ({ page }) => {
   await page.addInitScript(() => Object.defineProperty(navigator, 'clipboard', { value: undefined }))
-  await page.goto('/bots/dr-eggbot')
-  await button(page, 'Get bot').click()
-  await button(page, 'Copy instructions').click()
-  await expect(page.getByRole('status').filter({hasText:'Copy command'})).toBeVisible()
-  expect(await page.getByRole('textbox').evaluate(el => el.value.slice(el.selectionStart, el.selectionEnd))).toBe(egg.instructions)
+  await page.goto('/bots/dr-eggbot#from=bbd10ad3-f2d3-42ec-a76b-b9e38263faa6')
+  await button(page, 'Copy link').click()
+  await expect(page.getByRole('status')).toHaveText(new URL('/bots/dr-eggbot', page.url()).href)
 })
 
 test('theme survives navigation and help works', async ({ page }) => {
@@ -70,16 +79,14 @@ for (const width of [320, 390, 671, 1024, 1550]) {
       await page.goto(path)
       await page.evaluate(() => document.fonts.ready)
       expect(await page.evaluate(() => document.body.scrollWidth)).toBe(width)
-      await button(page, 'Get bot').first().click()
-      const dialog = page.getByRole('dialog')
-      expect(await dialog.evaluate(el => el.scrollWidth === el.clientWidth)).toBe(true)
-      await dialog.getByText('Copy instructions').scrollIntoViewIfNeeded()
-      await expect(button(dialog, 'Copy instructions')).toBeInViewport()
+      await getBot(page).first().click()
+      await expect(page.getByRole('link', { name: 'Install or update Orbit' })).toBeInViewport()
+      expect(await page.evaluate(() => document.body.scrollWidth)).toBe(width)
     }
   })
 }
 
-test('accessible catalog, light detail page and setup dialog', async ({page}) => {
+test('accessible catalog, light detail page and launch help', async ({page}) => {
   const check = async () => {
     const { violations } = await new AxeBuilder({ page }).analyze()
     expect(violations.map(v => [v.id, v.nodes.map(n => n.target)])).toEqual([])
@@ -89,7 +96,7 @@ test('accessible catalog, light detail page and setup dialog', async ({page}) =>
   await button(page, 'Switch to light theme').click()
   await page.goto('/bots/dr-eggbot')
   await check()
-  await button(page, 'Get bot').click()
+  await getBot(page).click()
   await check()
 })
 
@@ -102,10 +109,10 @@ test('the desktop return link survives browsing and stays out of shared URLs', a
   await button(page, 'Copy link').click()
   await expect(page.getByText('Link copied')).toBeVisible()
   expect(await clipboard(page)).toBe(new URL('/bots/dr-eggbot', page.url()).href)
-  const cdp = await context.newCDPSession(page)
-  await cdp.send('Page.enable')
-  const attempted = new Promise(resolve => cdp.on('Page.frameRequestedNavigation', ({ url }) => resolve(url)))
-  await button(page, 'Get bot').click()
-  expect(await attempted).toBe(`orbit-bot://install/dr-eggbot/${egg.version}?from=` + from)
-  await expect(page.getByRole('dialog')).toBeVisible()
+  await launch(page, context, `orbit-bot://install/dr-eggbot/${egg.version}?from=` + from)
+})
+
+test('catalog opens the bundled version and ignores malformed return codes', async ({ page, context }) => {
+  await page.goto('/#from=invalid&instructions=ignored')
+  await launch(page, context, `orbit-bot://install/${bots[0].id}/${bots[0].version}`)
 })

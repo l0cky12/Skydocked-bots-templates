@@ -7,7 +7,6 @@ const paths = {
   back: '<path d="M20 12H4m7-7-7 7 7 7"/>',
   plus: '<path d="M5 12h14M12 5v14"/>',
   close: '<path d="m6 6 12 12M6 18 18 6"/>',
-  copy: '<rect x="8" y="8" width="13" height="13" rx="3"/><path d="M15 5a2 2 0 0 0-2-2H6a3 3 0 0 0-3 3v7q0 2 2 2"/>',
   download: '<path d="M12 3v12m-5-5 5 5 5-5M4 16v3q0 2 2 2h12q2 0 2-2v-3"/>',
   chat: '<path d="M21 11.5a9 9 0 0 1-9.5 9A10 10 0 0 1 7 19.4L3 21l1.2-4.8A9 9 0 1 1 21 11.5Z"/>',
   down: '<path d="m6 9 6 6 6-6"/>',
