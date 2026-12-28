@@ -4,7 +4,7 @@ import { icon } from './icons.mjs'
 
 const bots = readTemplates('bots')
 const github = 'https://github.com/l0cky12/orbital-bot-templates'
-const app = "https://github.com/l0cky12/grok-bot-clone#install"
+const app = "https://github.com/l0cky12/Orbit#install"
 const esc = text => text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;')
 const route = bot => '/bots/' + bot.id
 const manifest = bot => '/v1/bots/' + bot.id + '.json'
@@ -18,22 +18,6 @@ function dialog(id, title, body) {
   </dialog>`
 }
 
-function setup(bot) {
-  const name = esc(bot.name)
-  return dialog('get-' + bot.id, 'Get ' + name, `
-    <p>Allow your browser to open Orbit. If the app doesn’t open, follow these steps to add the bot manually.</p>
-    <ol>
-      <li>In Orbit, press <kbd>Ctrl</kbd> + <kbd>N</kbd>. Name the bot <strong>${name}</strong> and choose <strong>Create</strong>.</li>
-      <li>Open the bot’s details and select the <strong>Manage Bot</strong> gear.</li>
-      <li>Paste the text below into <strong>Instructions</strong> and select <strong>Save</strong>.</li>
-    </ol>
-    <textarea aria-label="Bot instructions" readonly rows="5">${esc(bot.instructions)}</textarea>
-    <button class="pill primary full" data-copy="instructions">${icon('copy')}Copy instructions</button>
-    <p class="notice" role="status"></p>
-    <div class="meta"><a href="${app}">Install Orbit ${icon('up')}</a>
-    <a href="${manifest(bot)}" download>${icon('download')}Template JSON</a></div>`)
-}
-
 function examples(bot) {
   return `<section class="examples" aria-label="Example conversations">
     <h2>Try asking ${esc(bot.name)}</h2>
@@ -41,8 +25,6 @@ function examples(bot) {
       <summary>${icon('chat')}<span>${esc(example.prompt)}</span>${icon('down')}</summary>
       <div class="response">
         <div class="answer"><strong>Example reply</strong><p>${esc(example.reply)}</p></div>
-        <button class="subtle" data-copy="prompt">${icon('copy')}Copy prompt</button>
-        <span role="status"></span>
       </div></details>`).join('')}
   </section>`
 }
@@ -55,14 +37,15 @@ function feature(bot, detail) {
       <${heading}>${detail ? name : `<a class="cover" href="${route(bot)}">${name}</a>`}</${heading}>
       <p>${esc(bot.about)}</p>
       <div class="actions">
-        <button class="pill" data-open="get-${bot.id}" data-install="orbit-bot://install/${bot.id}/${bot.version}">${icon('plus')}Get bot</button>
+        <a class="pill" href="orbit-bot://install/${bot.id}/${bot.version}">${icon('plus')}Get bot</a>
         ${detail ? `<button class="plain" data-copy="link">${icon('link')}Copy link</button>` :
         `<a class="plain" href="${route(bot)}">View details ${icon('arrow')}</a>`}
       </div>
-      <span role="status"></span>
+      <div role="status"></div>
+      <div class="launch-help" hidden>Didn’t open? <a href="${app}">Install or update Orbit</a>, launch it once, then try again.</div>
     </div>
     <img class="portrait" src="${art(bot)}" alt="" width="500" height="330">
-  </article>${setup(bot)}`
+  </article>`
 }
 
 function details(bot) {
@@ -76,6 +59,7 @@ function details(bot) {
       <p>This version uses your Orbit model. It requires no extra connections and adds no scheduled jobs.</p>
       <p>Adapted for Orbit from <a href="${esc(bot.source.url)}">${esc(bot.source.author)}’s Grok template ${icon('up')}</a>.</p>
       <details><summary>Read the instructions ${icon('down')}</summary><p class="instructions">${esc(bot.instructions)}</p></details>
+      <a class="download" href="${manifest(bot)}" download>${icon('download')}Template JSON</a>
     </section>`
 }
 
@@ -102,7 +86,7 @@ function layout(title, description, content) {
   <footer class="wrap"><span>Orbit Bot Templates</span><a href="${app}">Get Orbit ${icon('up')}</a></footer>
   ${dialog('help','How it works', `<ol>
     <li><strong>Choose a bot.</strong> Open its details to read the instructions and sample conversations.</li>
-    <li><strong>Select Get bot.</strong> Allow your browser to open the desktop app. If needed, follow the manual setup instructions.</li>
+    <li><strong>Select Get bot.</strong> Allow your browser to open Orbit. Orbit loads the bot’s settings for you. If you came here directly, confirm Add bot in Orbit.</li>
     <li><strong>Start a chat.</strong> Try one of the example prompts. Edit the instructions in Orbit whenever you like.</li>
     </ol><p>Orbit runs on Linux and needs a connected model provider.</p>
     <a class="pill primary" href="${app}">Install Orbit ${icon('up')}</a>`)}
