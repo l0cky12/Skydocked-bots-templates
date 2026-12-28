@@ -5,7 +5,7 @@ import { parseTemplate, readTemplates } from '../templates.mjs'
 const bots = readTemplates('bots')
 const egg = bots.find(bot => bot.id === 'dr-eggbot')
 
-test('Dr. Eggbot names the source and fits Orbit’s configuration fields', () => {
+test('Dr. Eggbot names the source and fits Skydocked’s configuration fields', () => {
   assert.equal(egg.source.url, 'https://grok.com/marketplace/bots/dr-eggbot-v2')
   assert.equal(egg.name, 'Dr. Eggbot')
   assert.ok(egg.instructions.length <= 4000)

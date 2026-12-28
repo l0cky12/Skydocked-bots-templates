@@ -16,12 +16,12 @@ async function launch(page, context, expected) {
   await getBot(page).first().click()
   expect(await attempted).toBe(expected)
   await expect(page.getByRole('dialog')).toHaveCount(0)
-  await expect(page.getByRole('link', { name: 'Install or update Orbit' })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Install or update Skydocked' })).toBeVisible()
   await cdp.detach()
 }
 
 for (const bot of bots) {
-  test('Get bot opens Orbit without a setup dialog for ' + bot.name, async ({ page, context, request }) => {
+  test('Get bot opens Skydocked without a setup dialog for ' + bot.name, async ({ page, context, request }) => {
     await context.grantPermissions(['clipboard-read', 'clipboard-write'])
     await page.goto('/')
     await page.getByRole('link', { name: bot.name, exact: true }).click()
@@ -38,16 +38,22 @@ for (const bot of bots) {
 }
 
 test('examples are readable without copy controls', async ({ page }) => {
-  for (const path of ['/', '/bots/dr-eggbot']) {
-    await page.goto(path)
-    await page.locator('summary').filter({ hasText: egg.examples[0].prompt }).focus()
-    await page.keyboard.press('Enter')
-    await expect(page.getByText(egg.examples[0].reply)).toBeVisible()
+  for (const bot of bots) {
+    await page.goto('/bots/' + bot.id)
+    for (const { prompt, reply } of bot.examples) {
+      await page.locator('summary').filter({ hasText: prompt }).focus()
+      await page.keyboard.press('Enter')
+      await expect(page.locator('details[open] p').filter({ hasText: reply.split('\n')[0] })).toBeVisible()
+    }
     await expect(page.getByText(/Copy (prompt|instructions)/i)).toHaveCount(0)
   }
 })
 
-test('Get bot still links to Orbit without JavaScript', async ({ browser, baseURL }) => {
+test('the catalog list that Skydocked bundles matches every template', async ({ request }) => {
+  expect(await (await request.get('/v1/bots.json')).json()).toEqual(bots)
+})
+
+test('Get bot still links to Skydocked without JavaScript', async ({ browser, baseURL }) => {
   const page = await browser.newPage({ javaScriptEnabled: false, baseURL })
   await page.goto('/')
   await expect(getBot(page).first()).toHaveAttribute('href', `orbit-bot://install/${bots[0].id}/${bots[0].version}`)
@@ -75,12 +81,12 @@ test('theme survives navigation and help works', async ({ page }) => {
 for (const width of [320, 390, 671, 1024, 1550]) {
   test('no clipped content at ' + width, async ({ page }) => {
     await page.setViewportSize({ width, height: 700 })
-    for (const path of ['/', '/bots/dr-eggbot']) {
+    for (const path of ['/', ...bots.map(bot => '/bots/' + bot.id)]) {
       await page.goto(path)
       await page.evaluate(() => document.fonts.ready)
       expect(await page.evaluate(() => document.body.scrollWidth)).toBe(width)
       await getBot(page).first().click()
-      await expect(page.getByRole('link', { name: 'Install or update Orbit' })).toBeInViewport()
+      await expect(page.getByRole('link', { name: 'Install or update Skydocked' })).toBeInViewport()
       expect(await page.evaluate(() => document.body.scrollWidth)).toBe(width)
     }
   })
